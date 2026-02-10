@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relativistic Doppler Effect | Edward Xiong Research</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0a1a 0%, #1a1a3e 50%, #0f1f3e 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        .header {
+            text-align: center;
+            padding: 40px 20px;
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #ff6b6b, #4ecdc4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            color: #aaa;
+            font-size: 1.1rem;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .canvas-container {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        #dopplerCanvas {
+            width: 100%;
+            background: #000;
+            border-radius: 10px;
+        }
+
+        .controls {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .control-group {
+            margin-bottom: 18px;
+        }
+
+        .control-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #4ecdc4;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .control-group input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: #333;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .control-group input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #ff6b6b;
+            cursor: pointer;
+        }
+
+        .value-display {
+            text-align: center;
+            margin-top: 5px;
+            color: #888;
+            font-size: 0.85rem;
+        }
+
+        .velocity-display {
+            text-align: center;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .velocity-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #ff6b6b;
+        }
+
+        .velocity-label {
+            color: #888;
+            font-size: 0.85rem;
+        }
+
+        .spectrum-display {
+            margin: 15px 0;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+        }
+
+        .spectrum-bar {
+            height: 30px;
+            border-radius: 5px;
+            background: linear-gradient(to right,
+                #8B00FF, #4B0082, #0000FF, #00FF00, #FFFF00, #FF7F00, #FF0000);
+            margin-bottom: 10px;
+        }
+
+        .wavelength-markers {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: #888;
+        }
+
+        .shift-indicator {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .blueshift {
+            background: rgba(75, 0, 130, 0.3);
+            border: 1px solid #4B0082;
+        }
+
+        .redshift {
+            background: rgba(255, 0, 0, 0.2);
+            border: 1px solid #ff6b6b;
+        }
+
+        .stats-panel {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .stats-panel h3 {
+            color: #4ecdc4;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+        }
+
+        .stat-label {
+            color: #888;
+        }
+
+        .stat-value {
+            color: #ff6b6b;
+            font-weight: 600;
+        }
+
+        .theory-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .theory-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .theory-card h3 {
+            color: #4ecdc4;
+            margin-bottom: 15px;
+        }
+
+        .theory-card p {
+            color: #ccc;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .formula {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            color: #4ecdc4;
+            text-align: center;
+            margin: 15px 0;
+            font-size: 1.1rem;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            color: #ccc;
+        }
+
+        .comparison-table th {
+            color: #4ecdc4;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 30px;
+            color: #666;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: 40px;
+        }
+
+        .footer a {
+            color: #4ecdc4;
+            text-decoration: none;
+        }
+
+        @media (max-width: 900px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1>Relativistic Doppler Effect</h1>
+        <p>Visualizing Light Frequency Shifts at Near-Light Speeds</p>
+    </header>
+
+    <div class="container">
+        <div class="main-content">
+            <div class="canvas-container">
+                <canvas id="dopplerCanvas" width="800" height="500"></canvas>
+            </div>
+
+            <div class="controls">
+                <div class="velocity-display">
+                    <div class="velocity-value" id="velocityPercent">0%</div>
+                    <div class="velocity-label">of Speed of Light</div>
+                </div>
+
+                <div class="control-group">
+                    <label>Relative Velocity (v/c)</label>
+                    <input type="range" id="velocitySlider" min="-99" max="99" value="0">
+                    <div class="value-display">
+                        <span id="velocityValue">0</span> (negative = approaching)
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label>Source Wavelength (nm)</label>
+                    <input type="range" id="wavelengthSlider" min="380" max="700" value="550">
+                    <div class="value-display" id="wavelengthValue">550 nm (Green)</div>
+                </div>
+
+                <div class="spectrum-display">
+                    <div class="spectrum-bar"></div>
+                    <div class="wavelength-markers">
+                        <span>380nm</span>
+                        <span>480nm</span>
+                        <span>550nm</span>
+                        <span>620nm</span>
+                        <span>700nm</span>
+                    </div>
+                </div>
+
+                <div class="shift-indicator" id="shiftIndicator">
+                    <span id="shiftLabel">No Shift</span>
+                    <span id="shiftAmount">0 nm</span>
+                </div>
+
+                <div class="stats-panel">
+                    <h3>Calculated Values</h3>
+                    <div class="stat-row">
+                        <span class="stat-label">Source λ:</span>
+                        <span class="stat-value" id="sourceLambda">550 nm</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Observed λ:</span>
+                        <span class="stat-value" id="observedLambda">550 nm</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Doppler Factor:</span>
+                        <span class="stat-value" id="dopplerFactor">1.000</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Time Dilation (γ):</span>
+                        <span class="stat-value" id="lorentzGamma">1.000</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Frequency Ratio:</span>
+                        <span class="stat-value" id="freqRatio">1.000</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="theory-section">
+            <div class="theory-card">
+                <h3>What is the Doppler Effect?</h3>
+                <p>The Doppler effect is the change in frequency of a wave relative to an observer moving relative to the wave source.</p>
+                <p>For sound, we hear a higher pitch as a siren approaches and lower as it recedes. For light, this manifests as color shifts.</p>
+                <p>At relativistic speeds (significant fractions of c), special relativity modifies the classical formula.</p>
+            </div>
+
+            <div class="theory-card">
+                <h3>Relativistic Doppler Formula</h3>
+                <p>For longitudinal motion (source and observer on same line):</p>
+                <div class="formula">
+                    f<sub>obs</sub> = f<sub>src</sub> √[(1 - β)/(1 + β)]
+                </div>
+                <p>Where β = v/c. For approaching sources (v > 0), light is blueshifted. For receding sources (v < 0), light is redshifted.</p>
+                <p>This includes time dilation effects not present in classical physics.</p>
+            </div>
+
+            <div class="theory-card">
+                <h3>Classical vs Relativistic</h3>
+                <table class="comparison-table">
+                    <tr>
+                        <th>Aspect</th>
+                        <th>Classical</th>
+                        <th>Relativistic</th>
+                    </tr>
+                    <tr>
+                        <td>Time Dilation</td>
+                        <td>Not included</td>
+                        <td>Included (γ factor)</td>
+                    </tr>
+                    <tr>
+                        <td>Transverse Effect</td>
+                        <td>None</td>
+                        <td>Yes (time dilation)</td>
+                    </tr>
+                    <tr>
+                        <td>Valid at</td>
+                        <td>v << c</td>
+                        <td>All velocities</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="theory-card">
+                <h3>Astronomical Applications</h3>
+                <p><strong>Redshift:</strong> Edwin Hubble's observation that distant galaxies are redshifted led to discovering the expanding universe.</p>
+                <p><strong>Quasar Identification:</strong> Extremely redshifted objects revealed to be distant, luminous galaxies.</p>
+                <p><strong>Exoplanet Detection:</strong> Radial velocity method detects stellar wobble via Doppler shifts.</p>
+                <p><strong>Cosmological Redshift:</strong> z > 1 indicates objects moving faster than c (due to space expansion, not motion through space).</p>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>Created by <a href="https://edward-xiong-portfolio.web.app">Edward Xiong</a> | Diamond Bar High School Class of 2027</p>
+        <p style="margin-top: 10px;">Research Project: Special Relativity and Electromagnetic Radiation</p>
+    </footer>
+
+    <script>
+        const canvas = document.getElementById('dopplerCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let animationId = null;
+        let time = 0;
+
+        function resizeCanvas() {
+            const container = canvas.parentElement;
+            canvas.width = container.clientWidth - 40;
+            canvas.height = 450;
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function wavelengthToRGB(wavelength) {
+            let r, g, b;
+
+            if (wavelength < 380) {
+                // Ultraviolet - show as deep violet
+                r = 75; g = 0; b = 130;
+            } else if (wavelength < 440) {
+                r = -(wavelength - 440) / 60 * 255;
+                g = 0;
+                b = 255;
+            } else if (wavelength < 490) {
+                r = 0;
+                g = (wavelength - 440) / 50 * 255;
+                b = 255;
+            } else if (wavelength < 510) {
+                r = 0;
+                g = 255;
+                b = -(wavelength - 510) / 20 * 255;
+            } else if (wavelength < 580) {
+                r = (wavelength - 510) / 70 * 255;
+                g = 255;
+                b = 0;
+            } else if (wavelength < 645) {
+                r = 255;
+                g = -(wavelength - 645) / 65 * 255;
+                b = 0;
+            } else if (wavelength <= 700) {
+                r = 255;
+                g = 0;
+                b = 0;
+            } else {
+                // Infrared - show as deep red
+                r = 139; g = 0; b = 0;
+            }
+
+            return { r: Math.round(r), g: Math.round(g), b: Math.round(b) };
+        }
+
+        function getColorName(wavelength) {
+            if (wavelength < 380) return 'Ultraviolet';
+            if (wavelength < 450) return 'Violet';
+            if (wavelength < 495) return 'Blue';
+            if (wavelength < 570) return 'Green';
+            if (wavelength < 590) return 'Yellow';
+            if (wavelength < 620) return 'Orange';
+            if (wavelength < 700) return 'Red';
+            return 'Infrared';
+        }
+
+        function calculateDoppler() {
+            const beta = parseInt(document.getElementById('velocitySlider').value) / 100;
+            const sourceWavelength = parseInt(document.getElementById('wavelengthSlider').value);
+
+            // Relativistic Doppler factor
+            // For approaching (beta > 0): blueshift
+            // For receding (beta < 0): redshift
+            const dopplerFactor = Math.sqrt((1 - beta) / (1 + beta));
+            const observedWavelength = sourceWavelength * dopplerFactor;
+
+            // Lorentz factor
+            const gamma = 1 / Math.sqrt(1 - beta * beta);
+
+            return {
+                beta,
+                sourceWavelength,
+                observedWavelength,
+                dopplerFactor,
+                gamma,
+                freqRatio: 1 / dopplerFactor
+            };
+        }
+
+        function updateDisplay() {
+            const data = calculateDoppler();
+
+            // Update velocity display
+            document.getElementById('velocityPercent').textContent =
+                Math.abs(data.beta * 100).toFixed(0) + '%';
+            document.getElementById('velocityValue').textContent =
+                (data.beta * 100).toFixed(0) + '%';
+
+            // Update wavelength display
+            const colorName = getColorName(data.sourceWavelength);
+            document.getElementById('wavelengthValue').textContent =
+                `${data.sourceWavelength} nm (${colorName})`;
+
+            // Update stats
+            document.getElementById('sourceLambda').textContent =
+                `${data.sourceWavelength} nm`;
+            document.getElementById('observedLambda').textContent =
+                `${data.observedWavelength.toFixed(1)} nm`;
+            document.getElementById('dopplerFactor').textContent =
+                data.dopplerFactor.toFixed(4);
+            document.getElementById('lorentzGamma').textContent =
+                data.gamma.toFixed(4);
+            document.getElementById('freqRatio').textContent =
+                data.freqRatio.toFixed(4);
+
+            // Update shift indicator
+            const shiftIndicator = document.getElementById('shiftIndicator');
+            const shiftLabel = document.getElementById('shiftLabel');
+            const shiftAmount = document.getElementById('shiftAmount');
+            const shift = data.observedWavelength - data.sourceWavelength;
+
+            if (data.beta > 0.01) {
+                shiftIndicator.className = 'shift-indicator blueshift';
+                shiftLabel.textContent = 'Blueshift (approaching)';
+                shiftAmount.textContent = `${Math.abs(shift).toFixed(1)} nm`;
+            } else if (data.beta < -0.01) {
+                shiftIndicator.className = 'shift-indicator redshift';
+                shiftLabel.textContent = 'Redshift (receding)';
+                shiftAmount.textContent = `+${Math.abs(shift).toFixed(1)} nm`;
+            } else {
+                shiftIndicator.className = 'shift-indicator';
+                shiftIndicator.style.background = 'rgba(255,255,255,0.1)';
+                shiftIndicator.style.border = '1px solid rgba(255,255,255,0.2)';
+                shiftLabel.textContent = 'No significant shift';
+                shiftAmount.textContent = '0 nm';
+            }
+        }
+
+        function draw() {
+            const data = calculateDoppler();
+
+            // Clear canvas
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Draw starfield
+            ctx.fillStyle = '#fff';
+            for (let i = 0; i < 50; i++) {
+                const x = (i * 47 + time * 0.1) % canvas.width;
+                const y = (i * 31) % canvas.height;
+                ctx.beginPath();
+                ctx.arc(x, y, 0.5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            const centerY = canvas.height / 2;
+            const sourceX = canvas.width * 0.2;
+            const observerX = canvas.width * 0.8;
+
+            // Draw source (star)
+            const sourceColor = wavelengthToRGB(data.sourceWavelength);
+            const gradient = ctx.createRadialGradient(sourceX, centerY, 0, sourceX, centerY, 40);
+            gradient.addColorStop(0, `rgb(${sourceColor.r}, ${sourceColor.g}, ${sourceColor.b})`);
+            gradient.addColorStop(0.5, `rgba(${sourceColor.r}, ${sourceColor.g}, ${sourceColor.b}, 0.5)`);
+            gradient.addColorStop(1, 'transparent');
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.arc(sourceX, centerY, 40, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#fff';
+            ctx.beginPath();
+            ctx.arc(sourceX, centerY, 15, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Draw observer
+            ctx.fillStyle = '#4ecdc4';
+            ctx.beginPath();
+            ctx.arc(observerX, centerY, 20, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#fff';
+            ctx.font = '12px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('Observer', observerX, centerY + 40);
+            ctx.fillText('Source', sourceX, centerY + 60);
+
+            // Draw light waves
+            const numWaves = 8;
+            const waveSpacing = (observerX - sourceX) / numWaves;
+            const observedColor = wavelengthToRGB(data.observedWavelength);
+
+            for (let i = 0; i < numWaves; i++) {
+                const progress = ((time * 2 + i * waveSpacing) % (observerX - sourceX)) / (observerX - sourceX);
+                const x = sourceX + progress * (observerX - sourceX);
+
+                // Wavelength compression/expansion based on Doppler
+                const waveWidth = 20 * data.dopplerFactor;
+                const alpha = 1 - progress * 0.7;
+
+                // Interpolate color from source to observed
+                const r = sourceColor.r + (observedColor.r - sourceColor.r) * progress;
+                const g = sourceColor.g + (observedColor.g - sourceColor.g) * progress;
+                const b = sourceColor.b + (observedColor.b - sourceColor.b) * progress;
+
+                ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${alpha})`;
+                ctx.lineWidth = 3;
+
+                // Draw wave crests
+                ctx.beginPath();
+                ctx.arc(x, centerY, waveWidth, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+
+            // Draw velocity arrow
+            if (Math.abs(data.beta) > 0.01) {
+                const arrowY = centerY - 80;
+                const arrowLen = Math.abs(data.beta) * 100;
+
+                ctx.strokeStyle = data.beta > 0 ? '#4ecdc4' : '#ff6b6b';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+
+                if (data.beta > 0) {
+                    // Approaching - arrow pointing right
+                    ctx.moveTo(sourceX, arrowY);
+                    ctx.lineTo(sourceX + arrowLen, arrowY);
+                    ctx.moveTo(sourceX + arrowLen - 10, arrowY - 8);
+                    ctx.lineTo(sourceX + arrowLen, arrowY);
+                    ctx.lineTo(sourceX + arrowLen - 10, arrowY + 8);
+                } else {
+                    // Receding - arrow pointing left
+                    ctx.moveTo(sourceX, arrowY);
+                    ctx.lineTo(sourceX - arrowLen, arrowY);
+                    ctx.moveTo(sourceX - arrowLen + 10, arrowY - 8);
+                    ctx.lineTo(sourceX - arrowLen, arrowY);
+                    ctx.lineTo(sourceX - arrowLen + 10, arrowY + 8);
+                }
+                ctx.stroke();
+
+                ctx.fillStyle = data.beta > 0 ? '#4ecdc4' : '#ff6b6b';
+                ctx.font = '14px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(
+                    data.beta > 0 ? 'Approaching' : 'Receding',
+                    sourceX,
+                    arrowY - 15
+                );
+            }
+
+            // Draw wavelength comparison
+            const compY = canvas.height - 60;
+
+            ctx.fillStyle = '#888';
+            ctx.font = '12px Arial';
+            ctx.textAlign = 'left';
+            ctx.fillText('Source:', 20, compY);
+            ctx.fillText('Observed:', 20, compY + 25);
+
+            // Source wavelength bar
+            ctx.fillStyle = `rgb(${sourceColor.r}, ${sourceColor.g}, ${sourceColor.b})`;
+            ctx.fillRect(100, compY - 10, 100, 15);
+
+            // Observed wavelength bar
+            const obsWidth = 100 * data.dopplerFactor;
+            ctx.fillStyle = `rgb(${observedColor.r}, ${observedColor.g}, ${observedColor.b})`;
+            ctx.fillRect(100, compY + 15, obsWidth, 15);
+
+            time++;
+            animationId = requestAnimationFrame(draw);
+        }
+
+        // Event listeners
+        document.getElementById('velocitySlider').addEventListener('input', updateDisplay);
+        document.getElementById('wavelengthSlider').addEventListener('input', updateDisplay);
+
+        // Start
+        updateDisplay();
+        draw();
+    </script>
+</body>
+</html>

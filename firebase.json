@@ -1,0 +1,7 @@
+{
+  "hosting": {
+    "site": "relativistic-doppler-2026",
+    "public": "webapp/public",
+    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"]
+  }
+}
